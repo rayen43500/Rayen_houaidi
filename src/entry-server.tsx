@@ -6,7 +6,7 @@ import { getSeo, publicPaths, renderHead } from './seo'
 
 const basename = import.meta.env.BASE_URL
 
-export { SITE_URL, publicPaths }
+export { SITE_URL, basename, publicPaths }
 
 export function render(path: string) {
   const seo = getSeo(path)

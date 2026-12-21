@@ -1,0 +1,11 @@
+{
+  // Cloudflare publie le dossier dist/ tel quel. Sans ce fichier, il modifie
+  // vite.config.ts pendant le déploiement et la construction échoue.
+  "name": "rayen-houaidi",
+  "compatibility_date": "2026-06-01",
+  "build": { "command": "npm run build" },
+  "assets": {
+    "directory": "./dist",
+    "not_found_handling": "404-page"
+  }
+}

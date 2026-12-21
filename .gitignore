@@ -73,3 +73,6 @@ Desktop.ini
 
 # Vidéo gardée en local : son début reprend un extrait de série (droits à confirmer)
 /public/dalanda.mp4
+
+# Cloudflare
+.wrangler/

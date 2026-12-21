@@ -44,6 +44,12 @@ git push
 
 Réglage à faire une seule fois sur GitHub : Settings > Pages > Deploy from a branch > `main` et `/docs`.
 
+## Mise en ligne sur Cloudflare
+
+Cloudflare construit et publie le site à chaque `git push`, selon `wrangler.jsonc`. Commande de déploiement dans le tableau de bord : `npx wrangler deploy`.
+
+Si Cloudflare devient l'adresse principale, mettre cette adresse dans `SITE_URL` (`src/config/site.ts`) : c'est elle qui est indiquée à Google.
+
 ## Vidéo de Secrétaire Dalenda
 
 Si `public/dalanda.mp4` existe, la page l'affiche. Sinon, elle montre deux captures. Pour publier la vidéo, retirer sa ligne de `.gitignore`.

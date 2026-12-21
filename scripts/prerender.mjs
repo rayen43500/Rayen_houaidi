@@ -8,8 +8,7 @@ const root = resolve(dirname(fileURLToPath(import.meta.url)), '..')
 const dist = join(root, 'dist')
 const ssr = join(root, 'dist-ssr')
 
-const { render, publicPaths, SITE_URL } = await import(pathToFileURL(join(ssr, 'entry-server.js')).href)
-const base = new URL(SITE_URL).pathname
+const { render, publicPaths, SITE_URL, basename: base } = await import(pathToFileURL(join(ssr, 'entry-server.js')).href)
 
 let template = await readFile(join(dist, 'index.html'), 'utf8')
 
