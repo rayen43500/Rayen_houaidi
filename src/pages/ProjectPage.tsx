@@ -1,5 +1,6 @@
 import { Link, useParams } from 'react-router-dom'
 import AppSteps from '../components/AppSteps'
+import BackButton from '../components/BackButton'
 import DalendaShowcase from '../components/DalendaShowcase'
 import LayerDiagram from '../components/LayerDiagram'
 import Metrics from '../components/Metrics'
@@ -39,8 +40,8 @@ const ProjectPage = () => {
   return (
     <article>
       <header className="wrap pb-16 pt-8 sm:pb-24">
-        <Link to={`${HOME}#projets`} className="link text-accent">Tous les projets</Link>
-        <h1 className="mt-6 text-[min(11vw,7rem)] leading-[0.95]">{project.title}</h1>
+        <BackButton />
+        <h1 className="mt-8 text-[min(11vw,7rem)] leading-[0.95]">{project.title}</h1>
         <p className="mt-5 text-2xl font-semibold leading-snug text-accent sm:text-3xl">{project.tagline}</p>
         <p className="mt-4 max-w-3xl text-xl leading-snug">{project.summary}</p>
         {(project.store || project.live || project.repo) && (
@@ -120,7 +121,10 @@ const ProjectPage = () => {
       <div className="border-t border-fg/20">
         <div className="wrap flex flex-col gap-4 py-12 sm:flex-row sm:items-center sm:justify-between">
           <Link to={projectPath(next.slug)} className="link text-xl">Projet suivant : {next.title}</Link>
-          <Link to={`${HOME}#contact`} className="btn btn-solid">Parler d’un projet similaire</Link>
+          <div className="flex flex-col gap-3 sm:flex-row">
+            <BackButton />
+            <Link to={`${HOME}#contact`} className="btn btn-solid">Parler d’un projet similaire</Link>
+          </div>
         </div>
       </div>
     </article>

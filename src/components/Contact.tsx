@@ -1,5 +1,7 @@
 import { useState, type FormEvent } from 'react'
-import { AVAILABILITY, EMAIL, PHONE_DISPLAY, PHONE_E164, WHATSAPP_URL } from '../config/site'
+import EmailLink from './EmailLink'
+import { AVAILABILITY, PHONE_DISPLAY, PHONE_E164, WHATSAPP_URL } from '../config/site'
+import { mailtoUrl, openEmail } from '../lib/email'
 
 type Channel = 'whatsapp' | 'email'
 
@@ -7,13 +9,13 @@ const subjects = ['Stage de fin d’études (PFE)', 'Site ou application web', '
 
 const confirmations: Record<Channel, string> = {
   whatsapp: 'WhatsApp s’ouvre avec votre message. Il reste à appuyer sur « Envoyer ».',
-  email: 'Votre messagerie s’ouvre avec votre message. Il reste à l’envoyer.',
+  email: 'Votre message est prêt à partir. Il reste à appuyer sur « Envoyer ».',
 }
 
 const Contact = () => {
-  const [status, setStatus] = useState<Channel | null>(null)
+  const [sent, setSent] = useState<{ channel: Channel; mailto: string } | null>(null)
 
-  // Site statique, sans serveur : le message part depuis WhatsApp ou la messagerie du visiteur.
+  // Site statique, sans serveur : le message part depuis WhatsApp ou l'e-mail du visiteur.
   const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault()
     const submitter = (event.nativeEvent as SubmitEvent).submitter as HTMLButtonElement | null
@@ -21,14 +23,16 @@ const Contact = () => {
 
     const data = new FormData(event.currentTarget)
     const subject = String(data.get('subject'))
-    const text = `Bonjour Rayen,\n\n${String(data.get('message')).trim()}\n\n${String(data.get('name')).trim()}`
+    const name = String(data.get('name')).trim()
+    const text = `Nom : ${name}\nDemande : ${subject}\n\nMessage :\n${String(data.get('message')).trim()}`
+    const title = `${subject} - ${name}`
 
     if (channel === 'whatsapp') {
-      window.open(`${WHATSAPP_URL}?text=${encodeURIComponent(`${subject}\n\n${text}`)}`, '_blank', 'noopener')
+      window.open(`${WHATSAPP_URL}?text=${encodeURIComponent(text)}`, '_blank', 'noopener')
     } else {
-      window.location.href = `mailto:${EMAIL}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(text)}`
+      openEmail(title, text)
     }
-    setStatus(channel)
+    setSent({ channel, mailto: mailtoUrl(title, text) })
   }
 
   return (
@@ -48,7 +52,7 @@ const Contact = () => {
             </div>
           </dl>
           <ul className="mt-6">
-            <li><a href={`mailto:${EMAIL}`} className="link text-xl">{EMAIL}</a></li>
+            <li><EmailLink className="link text-xl" /></li>
             <li><a href={`tel:${PHONE_E164}`} className="link text-xl">{PHONE_DISPLAY}</a></li>
           </ul>
         </div>
@@ -68,13 +72,18 @@ const Contact = () => {
           </div>
           <div>
             <label htmlFor="message" className="font-semibold">Votre message</label>
-            <textarea id="message" name="message" rows={5} required className="field" />
+            <textarea id="message" name="message" rows={5} maxLength={2000} required className="field" />
           </div>
           <div className="flex flex-col gap-3 sm:flex-row">
             <button type="submit" value="email" className="btn btn-solid flex-1">Envoyer par email</button>
             <button type="submit" value="whatsapp" className="btn flex-1 border-white text-white hover:border-brand hover:text-brand">Envoyer par WhatsApp</button>
           </div>
-          <p role="status">{status && confirmations[status]}</p>
+          <div role="status">
+            {sent && <p>{confirmations[sent.channel]}</p>}
+            {sent?.channel === 'email' && (
+              <a href={sent.mailto} className="link">Pas de Gmail ? Ouvrir une autre messagerie</a>
+            )}
+          </div>
         </form>
       </div>
     </section>

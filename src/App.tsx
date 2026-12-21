@@ -1,5 +1,5 @@
 import { useEffect, useRef } from 'react'
-import { Outlet, Route, Routes, useLocation } from 'react-router-dom'
+import { Outlet, Route, Routes, useLocation, useNavigationType } from 'react-router-dom'
 import Navbar from './components/Navbar'
 import Footer from './components/Footer'
 import Home from './pages/Home'
@@ -10,12 +10,21 @@ import { applySeo, getSeo } from './seo'
 
 const SiteLayout = () => {
   const { pathname, hash, key } = useLocation()
+  const navigationType = useNavigationType()
   const handledKey = useRef(key)
+  const positions = useRef(new Map<string, number>())
   const previousPath = useRef(pathname)
 
   useEffect(() => {
     applySeo(getSeo(pathname))
   }, [pathname])
+
+  // Retient où en était chaque page, pour y revenir avec « Retour ».
+  useEffect(() => {
+    const save = () => positions.current.set(key, window.scrollY)
+    window.addEventListener('scroll', save, { passive: true })
+    return () => window.removeEventListener('scroll', save)
+  }, [key])
 
   useEffect(() => {
     // Au premier affichage, le navigateur gère lui-même l'ancre et la position.
@@ -25,10 +34,16 @@ const SiteLayout = () => {
     const behavior = previousPath.current === pathname ? 'auto' : 'instant'
     previousPath.current = pathname
 
+    const saved = navigationType === 'POP' ? positions.current.get(key) : undefined
+    if (saved !== undefined) {
+      window.scrollTo({ top: saved, behavior: 'instant' })
+      return
+    }
+
     const target = hash ? document.getElementById(hash.slice(1)) : null
     if (target) target.scrollIntoView({ behavior })
     else window.scrollTo({ top: 0, behavior })
-  }, [pathname, hash, key])
+  }, [pathname, hash, key, navigationType])
 
   return (
     <>

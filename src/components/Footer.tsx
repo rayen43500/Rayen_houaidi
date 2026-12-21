@@ -1,6 +1,7 @@
 import { Link } from 'react-router-dom'
+import EmailLink from './EmailLink'
 import SocialLinks from './SocialLinks'
-import { BRAND, EMAIL, NAME, PHONE_DISPLAY, PHONE_E164, asset } from '../config/site'
+import { BRAND, NAME, PHONE_DISPLAY, PHONE_E164, asset } from '../config/site'
 
 const links = [
   { name: 'Projets', to: '/#projets' },
@@ -32,7 +33,7 @@ const Footer = () => (
       <div>
         <h2 className="text-lg">Me joindre</h2>
         <ul className="mt-2 text-base">
-          <li><a href={`mailto:${EMAIL}`} className={linkClass}>{EMAIL}</a></li>
+          <li><EmailLink className={linkClass} /></li>
           <li><a href={`tel:${PHONE_E164}`} className={linkClass}>{PHONE_DISPLAY}</a></li>
         </ul>
       </div>
