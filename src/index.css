@@ -1,0 +1,317 @@
+@import '@fontsource-variable/archivo/wdth.css';
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    color-scheme: dark;
+    --paper: 10 10 10;
+    --surface: 23 23 23;
+    --fg: 255 255 255;
+    --muted: 190 190 190;
+    --accent: 255 122 0;
+    --accent-large: 255 122 0;
+  }
+
+  :root[data-theme='light'] {
+    color-scheme: light;
+    --paper: 255 255 255;
+    --surface: 244 244 244;
+    --fg: 10 10 10;
+    --muted: 74 74 74;
+    --accent: 168 74 0;
+    --accent-large: 226 88 0;
+  }
+
+  html {
+    scroll-behavior: smooth;
+    scroll-padding-top: 5.5rem;
+    -webkit-text-size-adjust: 100%;
+  }
+
+  /* Très grands écrans : textes, espaces et largeur grandissent ensemble */
+  @media (min-width: 1900px) {
+    html {
+      font-size: 112.5%;
+    }
+  }
+
+  @media (min-width: 2400px) {
+    html {
+      font-size: 137.5%;
+    }
+  }
+
+  body {
+    @apply bg-paper font-sans text-lg leading-relaxed text-fg antialiased;
+    overflow-x: clip;
+  }
+
+  /* Titres élargis : même allure que le lettrage du logo */
+  h1, h2, h3 {
+    @apply font-bold;
+    font-stretch: 120%;
+    letter-spacing: -0.02em;
+    text-wrap: balance;
+    overflow-wrap: anywhere;
+  }
+
+  p {
+    text-wrap: pretty;
+  }
+
+  p, li, dt, dd {
+    overflow-wrap: break-word;
+  }
+
+  a, dd {
+    max-width: 100%;
+    overflow-wrap: anywhere;
+  }
+
+  /* Une colonne peut toujours rétrécir : rien ne déborde si le texte est agrandi */
+  .grid > * {
+    min-width: 0;
+  }
+
+  a, button {
+    touch-action: manipulation;
+  }
+
+  :focus-visible {
+    outline: 3px solid theme('colors.brand');
+    outline-offset: 3px;
+  }
+
+  ::selection {
+    @apply bg-brand text-coal;
+  }
+}
+
+@layer components {
+  .wrap {
+    @apply mx-auto w-full max-w-[84rem];
+    padding-inline: max(1.25rem, env(safe-area-inset-left));
+  }
+
+  .section {
+    @apply py-16 sm:py-24;
+  }
+
+  .section-title {
+    @apply text-[min(2.25rem,10vw)] leading-[1.05] sm:text-5xl sm:leading-[1.05];
+  }
+
+  .btn {
+    @apply inline-flex min-h-12 items-center justify-center rounded-full border-2 px-6 py-2.5 text-center text-base font-semibold leading-snug;
+    background-size: 100% 0%;
+    background-repeat: no-repeat;
+    background-position: bottom;
+    transition: background-size 0.3s cubic-bezier(0.2, 0.8, 0.2, 1), color 0.2s;
+  }
+
+  .btn:hover {
+    background-size: 100% 100%;
+  }
+
+  .btn-solid {
+    @apply border-brand bg-brand text-coal;
+    background-image: linear-gradient(#fff, #fff);
+  }
+
+  .btn-line {
+    @apply border-fg text-fg hover:text-paper;
+    background-image: linear-gradient(rgb(var(--fg)), rgb(var(--fg)));
+  }
+
+  .link {
+    @apply inline-flex min-h-11 items-center font-semibold underline decoration-2 underline-offset-4 hover:decoration-4;
+  }
+
+  .field {
+    @apply mt-2 block min-h-12 w-full rounded-xl border-2 border-white/50 bg-coal px-4 py-3 text-base text-white;
+  }
+
+  /* En-tête : si la place manque (écran pliable, texte agrandi), le bouton passe dans le menu */
+  header:has(> .site-nav) {
+    container: entete / inline-size;
+  }
+
+  @container entete (max-width: 19rem) {
+    .nav-cta {
+      display: none;
+    }
+  }
+
+  .hexagon {
+    clip-path: polygon(25% 0, 75% 0, 100% 50%, 75% 100%, 25% 100%, 0 50%);
+  }
+
+  .chip {
+    @apply min-h-11 rounded-full border-2 border-fg/40 px-4 py-1.5 sm:px-5 text-base font-semibold transition-colors hover:border-brand;
+  }
+
+  .chip[aria-pressed='true'] {
+    @apply border-brand bg-brand text-coal;
+  }
+
+  /* Bordure et lueur orange qui suivent la souris (--mx, --my : usePointerGlow) */
+  .glow {
+    @apply relative border border-fg/15 bg-surface;
+  }
+
+  .glow::before {
+    content: '';
+    position: absolute;
+    inset: -1px;
+    border-radius: inherit;
+    padding: 2px;
+    background: radial-gradient(420px circle at var(--mx, 50%) var(--my, 50%), theme('colors.brand'), transparent 70%);
+    mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+    opacity: 0;
+    transition: opacity 0.3s;
+    pointer-events: none;
+  }
+
+  .glow:hover::before,
+  .glow:focus-within::before {
+    opacity: 1;
+  }
+
+  /* Dernière carte seule sur sa ligne : elle occupe toute la largeur */
+  @media (min-width: 768px) {
+    .project-card:last-child:nth-child(odd) {
+      grid-column: span 2;
+      flex-direction: row;
+    }
+
+    .project-card:last-child:nth-child(odd) > * {
+      flex: 1 1 50%;
+    }
+
+    .project-card:last-child:nth-child(odd) > .card-visual {
+      border-radius: 1.5rem 0 0 1.5rem;
+    }
+  }
+
+  .only-light {
+    display: none;
+  }
+
+  [data-theme='light'] .only-light {
+    display: block;
+  }
+
+  [data-theme='light'] .only-dark {
+    display: none;
+  }
+
+  /* Services : l'orange traverse la ligne au survol */
+  .sweep {
+    background: linear-gradient(theme('colors.brand'), theme('colors.brand')) no-repeat left / 0% 100%;
+    transition: background-size 0.45s cubic-bezier(0.2, 0.8, 0.2, 1), color 0.2s, padding 0.45s cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
+
+  @media (hover: hover) {
+    .sweep:hover,
+    .sweep:focus-within {
+      background-size: 100% 100%;
+      color: theme('colors.coal');
+      padding-inline: 1.5rem;
+    }
+
+    .sweep:hover *,
+    .sweep:focus-within * {
+      color: inherit;
+    }
+  }
+}
+
+/* Changement de thème : disque qui s'ouvre depuis le bouton. Filtre : les cartes se déplacent. */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+
+.filtering .project-card {
+  view-transition-name: var(--card);
+}
+
+.progress {
+  transform: scaleX(0);
+  transform-origin: left;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .rise > span {
+    display: inline-block;
+    animation: rise 0.8s cubic-bezier(0.2, 0.8, 0.2, 1) backwards;
+  }
+
+  .rise:nth-of-type(2) > span {
+    animation-delay: 0.1s;
+  }
+
+  /* Défile en continu ; s'arrête sous la souris */
+  .strip {
+    animation: slide 70s linear infinite;
+  }
+
+  .strip:hover {
+    animation-play-state: paused;
+  }
+
+  .card-media {
+    transition: transform 0.5s cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
+
+  .project-card:hover .card-media {
+    transform: scale(1.035);
+  }
+
+  .portrait {
+    transform: perspective(900px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg));
+    transition: transform 0.25s ease-out;
+  }
+
+  /* Effets liés au défilement : rien ne bouge si le visiteur ne bouge pas */
+  @supports (animation-timeline: view()) {
+    .progress {
+      animation: grow-x linear;
+      animation-timeline: scroll(root);
+    }
+
+    .draw-line {
+      transform-origin: top;
+      animation: grow-y linear both;
+      animation-timeline: view();
+      animation-range: cover 15% cover 55%;
+    }
+  }
+
+  @keyframes rise {
+    from { transform: translateY(105%); }
+  }
+
+  @keyframes grow-x {
+    to { transform: scaleX(1); }
+  }
+
+  @keyframes grow-y {
+    from { transform: scaleY(0); }
+  }
+
+  @keyframes slide {
+    to { transform: translateX(-50%); }
+  }
+
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+}
